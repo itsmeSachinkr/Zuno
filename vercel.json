@@ -1,0 +1,11 @@
+{
+  "rewrites": [
+    { "source": "/:alias([a-z0-9-]{3,30})", "destination": "/api/go?a=:alias" }
+  ],
+  "headers": [
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+    ] }
+  ]
+}

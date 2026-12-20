@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Zuno – Open links without pop-ups and ad pages</title>
-<meta name="claude:search" content="Interactive prototype of Zuno, a free website that shows where a link really goes and skips pop-ups, ad pages and tracker redirects. Includes link cleaner, redirect checker, URL unshortener, link safety checker and media downloader pages, with light and dark mode. Redirect and download results are demo states only.">
+<meta name="claude:search" content="Interactive prototype of Zuno, a free website that shows where a link really goes and skips pop-ups, ad pages and tracker redirects. Includes link cleaner, redirect checker, URL unshortener, link safety checker and media downloader pages, with light and dark mode. Link tracing, short links and image tools run on the Zuno server; platform downloads need an authorised integration.">
 <meta name="description" content="Zuno removes pop-ups, ad pages and tracking from links and shows the direct destination.">
 <meta property="og:title" content="Zuno"><meta property="og:description" content="Open links without pop-ups and ad pages."><meta property="og:type" content="website">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -215,7 +215,7 @@ function tool(t){
   if(!url){res.innerHTML='<div class="err" role="alert"><b>That doesn’t look like a valid URL.</b> Check for typos, for example https://example.com/page.</div>';return}
   if(t.k==='media'&&t.id!=='image-downloader'&&!t.re.test(url.hostname)){res.innerHTML=`<div class="err" role="alert"><b>This isn’t a ${t.n.replace(' Downloader','')} link.</b> Paste a public link from that site, or pick another tool.</div>`;return}
   go.disabled=true;res.innerHTML='<div class="empty"><div class="bar"><i></i></div><span id="st">Reading link…</span></div>';setTimeout(()=>{const s=$('#st');if(s)s.textContent='Preparing results…'},550);
-  setTimeout(()=>{go.disabled=false;res.innerHTML=result(t,url);},1000)};
+  live(t,url).then(h=>{go.disabled=false;res.innerHTML=h}).catch(e=>{go.disabled=false;res.innerHTML=failHtml(e)})};
 }
 function feat(u){const p=u.pathname,trk=[...u.searchParams.keys()].filter(k=>/^(utm_|fbclid|gclid|igshid|si$)/i.test(k));
  const kind=/\/reel/.test(p)?'Reel':/\/(p|post|status)\//.test(p)?'Post':/watch|youtu\.be|\/video|\/shorts/.test(u.href)?'Video':/\.(jpe?g|png|gif|webp)$/i.test(p)?'Image':'Not detected';
@@ -226,6 +226,37 @@ function short(t,u){const a=$('#al'),al=a?a.value.trim().toLowerCase():'';
  if(/^(admin|login|api|about|contact|privacy|terms|test|demo)$/.test(al))return '<div class="err" role="alert"><b>“'+esc(al)+'” is already taken.</b> Try a more specific name, like your name or a campaign. (Demo check.)</div>';
  const s='https://zuno.example/'+(al||Math.random().toString(36).slice(2,8)),n=u.href.length,m=s.length,pc=Math.max(0,Math.round((1-m/n)*100)),trk=[...u.searchParams.keys()].some(k=>/^(utm_|fbclid|gclid)/i.test(k));
  return `<div class="note"><b>Demo link.</b> This short link isn’t saved and won’t open. Creating real short links needs a backend and a database.</div><div class="ok"><b>Your short link</b><div class="out">${esc(s)}</div><div class="row"><button class="btn" data-copy="${esc(s)}">Copy short link</button></div><div class="bar" style="margin-top:14px"><i style="width:${pc}%;animation:none;margin:0"></i></div><span style="font-size:14px;color:var(--mu)">${n} characters → ${m} characters${n>m?' ('+pc+'% shorter)':''}</span>${trk?'<div class="note" style="margin:12px 0 0">This link has tracking tags. <a href="#link-cleaner"><u>Clean it first</u></a> for a tidier short link.</div>':''}</div>`}
+
+async function api(p,b){let r;try{r=await fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)})}catch(e){const x=new Error('offline');x.code='offline';throw x}
+ let j={};try{j=await r.json()}catch(e){}
+ if(!r.ok){const x=new Error(j.message||'Request failed');x.code=j.error||('http'+r.status);if(r.status===404||r.status===405)x.code='offline';throw x}return j}
+function failHtml(e){return e.code==='offline'?'<div class="err" role="alert"><b>The Zuno server isn’t reachable.</b> This tool needs the server part of the site. Open Zuno on its Vercel address (GitHub Pages can’t run it).</div>':`<div class="err" role="alert"><b>${esc(e.message||'Something went wrong.')}</b></div>`}
+const LBL={start:['your link',''],shortener:['short link',''],ad:['ad page, skipped','var(--er)'],tracker:['tracker, skipped','var(--er)'],unknown:['intermediate step',''],destination:['direct destination','']};
+function hopsView(j,t){
+ const H=j.hops||[],bad=H.filter(h=>h.cls==='ad'||h.cls==='tracker').length,n=Math.max(0,H.length-1);
+ const list=H.map((h,i)=>{const l=LBL[h.cls]||LBL.unknown;return `<div class="hop"><b>${i+1}</b><span>${esc(h.url)} <em${l[1]?` style="color:${l[1]}"`:''}>(${l[0]}${h.status?', HTTP '+h.status:''})</em></span></div>`}).join('');
+ const err=j.error?`<div class="note"><b>Couldn’t finish the trace.</b> ${esc(j.message||'')}</div>`:'';
+ const dest=j.final?`<div class="out">${esc(j.final)}</div><div class="row"><button class="btn" data-copy="${esc(j.final)}">Copy destination</button><button class="btn s" data-open="${esc(j.final)}">Open destination</button></div>`:'';
+ const head=j.error?'Trace stopped':(t.id==='url-unshortener'?`Destination: ${esc(new URL(j.final).hostname)}`:`${n} redirect${n===1?'':'s'}${bad?`, ${bad} ad or tracker step${bad>1?'s':''} skipped`:''}`);
+ return `${err}<div class="ok"><b>${head}</b>${list}${dest}${j.warn?`<div class="note" style="margin:10px 0 0">${esc(j.warn)}</div>`:''}<div class="note" style="margin:10px 0 0">Zuno follows server redirects (HTTP). Redirects done by a page’s own script or timer can’t be followed. Never open unknown destinations without checking them.</div></div>`}
+async function safeView(t,u){let add='';try{const j=await api('/api/safety',{url:u.href});
+ add=!j.configured?'<div class="note" style="margin-top:12px"><b>Reputation check not connected.</b> Add a Google Safe Browsing key on the server to turn it on.</div>':(j.matches.length?`<div class="err" style="margin-top:12px"><b>Listed by Google Safe Browsing</b> as: ${esc(j.matches.join(', '))}. Don’t open this link.</div>`:'<div class="note" style="margin-top:12px"><b>Not found on Google Safe Browsing lists.</b> That is not a guarantee. New threats may not be listed yet.</div>')}
+ catch(e){add=`<div class="note" style="margin-top:12px"><b>Reputation check unavailable.</b> ${esc(e.code==='offline'?'The Zuno server isn’t reachable.':e.message)}</div>`}
+ return result(t,u)+add}
+async function shortView(t,u){const a=$('#al'),al=a?a.value.trim().toLowerCase():'';
+ if(al&&!/^[a-z0-9-]{3,30}$/.test(al))return '<div class="err" role="alert"><b>That custom ending isn’t allowed.</b> Use 3 to 30 letters, numbers or hyphens.</div>';
+ const j=await api('/api/shorten',{url:u.href,alias:al}),n=u.href.length,m=j.short.length,pc=Math.max(0,Math.round((1-m/n)*100)),trk=[...u.searchParams.keys()].some(k=>/^(utm_|fbclid|gclid)/i.test(k));
+ return `<div class="ok"><b>Your short link</b><div class="out">${esc(j.short)}</div><div class="row"><button class="btn" data-copy="${esc(j.short)}">Copy short link</button><a class="btn s" href="${esc(j.short)}" target="_blank" rel="noopener noreferrer">Test it</a></div><div class="bar" style="margin-top:14px"><i style="width:${pc}%;animation:none;margin:0"></i></div><span style="font-size:14px;color:var(--mu)">${n} characters → ${m} characters${n>m?' ('+pc+'% shorter)':''}</span>${trk?'<div class="note" style="margin:12px 0 0">This link has tracking tags. <a href="#link-cleaner"><u>Clean it first</u></a> for a tidier short link.</div>':''}</div>`}
+async function imgView(u){const j=await api('/api/image',{url:u.href}),dl='/api/image?dl=1&u='+encodeURIComponent(j.final),kb=j.bytes?(j.bytes>1048576?(j.bytes/1048576).toFixed(1)+' MB':Math.round(j.bytes/1024)+' KB'):'Unknown';
+ return `<div class="ok"><div class="row" style="flex-wrap:nowrap;align-items:center"><img src="${esc(j.final)}" alt="Detected image preview" referrerpolicy="no-referrer" style="width:96px;height:64px;object-fit:cover;border-radius:10px;flex:none"><div><b>Image found</b><br><span style="color:var(--mu);font-size:14px">${esc(j.type)} · ${kb}</span></div></div><div class="fmt"><span>Original file <small style="color:var(--mu)">${esc(j.type.split('/')[1].toUpperCase())}</small></span><a class="btn s" href="${esc(dl)}" download>Download</a></div><div class="note" style="margin:10px 0 0">Only save images you have the right to use.</div></div>`}
+function mediaNote(t,u){return feat(u)+`<div class="note"><b>Integration required.</b> Downloading from ${esc(t.n.replace(' Downloader',''))} needs an authorised provider connected to Zuno, and none is connected yet. Nothing was downloaded. Zuno never accesses private posts or bypasses logins.</div>`}
+async function live(t,u){
+ if(t.k==='clean')return result(t,u);
+ if(t.k==='short')return shortView(t,u);
+ if(t.k==='safety')return safeView(t,u);
+ if(t.k==='redirect')return hopsView(await api(t.id==='url-unshortener'?'/api/unshorten':'/api/redirects',{url:u.href}),t);
+ if(t.id==='image-downloader')return imgView(u);
+ return mediaNote(t,u)}
 function result(t,u){
  const h=esc(u.hostname);
  if(t.k==='short')return short(t,u);
@@ -235,7 +266,7 @@ function result(t,u){
  if(t.k==='safety'){const host=u.hostname,ip=/^\d+\.\d+\.\d+\.\d+$/.test(host),w=[];
   const ch=[[u.protocol==='https:','Uses HTTPS','Does not use HTTPS'],[!ip,'Domain name, not a raw IP address','Raw IP address instead of a domain'],[!host.includes('xn--'),'No look-alike (punycode) characters','Contains look-alike characters'],[host.split('.').length<=4,'Normal subdomain depth','Unusually many subdomains'],[!u.username,'No embedded login in URL','URL contains “@” credentials'],[!/\.(zip|mov|tk|top|click|xyz)$/.test(host),'Common top-level domain','Top-level domain often abused']];
   ch.forEach(c=>{if(!c[0])w.push(c[2])});
-  return `<div class="${w.length?'err':'ok'}"><b>${w.length?`${w.length} warning${w.length>1?'s':''} found. Proceed with caution.`:'No obvious warning signs found.'}</b><br><span style="color:var(--mu);font-size:14px">This is a basic check of the link’s shape. It doesn’t confirm ${h} is safe. Reputation checks need a connected security service.</span><div style="margin-top:10px">${ch.map(c=>`<div class="chk">${c[0]?'✅ '+c[1]:'⚠️ '+esc(c[2])}</div>`).join('')}</div></div>`}
+  return `<div class="${w.length?'err':'ok'}"><b>${w.length?`${w.length} warning${w.length>1?'s':''} found. Proceed with caution.`:'No obvious warning signs found.'}</b><br><span style="color:var(--mu);font-size:14px">This is a basic check of the link’s shape. It doesn’t confirm ${h} is safe. Reputation is checked separately below.</span><div style="margin-top:10px">${ch.map(c=>`<div class="chk">${c[0]?'✅ '+c[1]:'⚠️ '+esc(c[2])}</div>`).join('')}</div></div>`}
  const hops=t.id==='url-unshortener'?[u.href,'https://destination.example/page']:[u.href,'https://ads.example/popup?id=9','https://tracker.example/r?id=123','https://destination.example/page'];
  return demoNote+`<div class="ok"><b>${hops.length-1} redirect${hops.length>2?'s':''} (sample)</b>${hops.map((x,i)=>`<div class="hop"><b>${i+1}</b><span>${esc(x)}${i===hops.length-1?' <em>(sample direct destination)</em>':''}${i>0&&i<hops.length-1?' <em style="color:var(--er)">ad or tracker page, skipped</em>':''}</span></div>`).join('')}<div class="note" style="margin:10px 0 0">Real inspection needs a secure server-side service with SSRF protection. Never open unknown destinations without checking them.</div></div>`;
 }
@@ -276,11 +307,12 @@ function route(){
  scrollTo(0,0);
 }
 document.addEventListener('click',async e=>{
- const el=e.target.closest('[data-act],[data-cat],[data-go],[data-copy],[data-pend]');if(!el)return;
+ const el=e.target.closest('[data-act],[data-cat],[data-go],[data-copy],[data-pend],[data-open]');if(!el)return;
  const d=el.dataset;
  if(d.pend!==undefined)pend=d.pend;
  else if(d.cat){cat=d.cat;home(true);$('#tools').scrollIntoView()}
  else if(d.go)$('#'+d.go).scrollIntoView({behavior:'smooth'});
+ else if(d.open){if(confirm('Open this link in a new tab?\n\n'+d.open))open(d.open,'_blank','noopener,noreferrer')}
  else if(d.copy){try{await navigator.clipboard.writeText(d.copy);toast('Copied to clipboard')}catch(x){toast('Couldn’t copy automatically. Select the text and copy it manually.')}}
  else if(d.act==='paste'){try{$('#u').value=await navigator.clipboard.readText();toast('Pasted from clipboard')}catch(x){toast('Your browser blocked clipboard access. Paste with Ctrl+V or long-press instead.')}}
  else if(d.act==='cmp'){const on=$('#cmp').classList.toggle('on');$('#cn').textContent=on?'2 steps':'5 steps';el.textContent=on?'Show original path':'Skip ad pages'}
