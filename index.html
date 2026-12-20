@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zuno – Open links without pop-ups and ad pages</title>
+<meta name="claude:search" content="Interactive prototype of Zuno, a free website that shows where a link really goes and skips pop-ups, ad pages and tracker redirects. Includes link cleaner, redirect checker, URL unshortener, link safety checker and media downloader pages, with light and dark mode. Redirect and download results are demo states only.">
+<meta name="description" content="Zuno removes pop-ups, ad pages and tracking from links and shows the direct destination.">
+<meta property="og:title" content="Zuno"><meta property="og:description" content="Open links without pop-ups and ad pages."><meta property="og:type" content="website">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap">
+<style>
+:root{--bg:#F7F8F5;--card:#fff;--tx:#17231A;--mu:#737B75;--ac:#16A34A;--acs:#E6F4EA;--bd:#E2E7E0;--wa:#B45309;--er:#B91C2B;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101510;--card:#182018;--tx:#EAF1EB;--mu:#9AA59C;--acs:#1B2E20;--bd:#27322A;--wa:#F5B04C;--er:#F28B94;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101510;--card:#182018;--tx:#EAF1EB;--mu:#9AA59C;--acs:#1B2E20;--bd:#27322A;--wa:#F5B04C;--er:#F28B94;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 Manrope,Inter,system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.w{max-width:1120px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.nav{display:flex;align-items:center;gap:20px;height:64px}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.logo i{width:28px;height:28px;border-radius:8px;background:var(--ac);color:#fff;display:grid;place-items:center;font-style:normal;font-size:16px}
+.links{display:flex;gap:4px;margin-left:auto;align-items:center}
+.links a,.ib{padding:8px 12px;border-radius:8px;font-weight:500;font-size:15px;color:var(--mu);background:none;border:0;cursor:pointer}
+.links a:hover,.ib:hover,.links a.on{color:var(--tx);background:var(--acs)}
+.burger{display:none;margin-left:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:10px;border:1px solid var(--ac);background:var(--ac);color:#fff;font-weight:700;cursor:pointer}
+.btn:hover{filter:brightness(.93)}
+.btn.s{background:var(--card);color:var(--tx);border-color:var(--bd)}
+.btn.s:hover{background:var(--acs)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.hero{padding:64px 0 40px;text-align:center}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.08;letter-spacing:-.03em;margin:0 0 16px;font-weight:800}
+.lead{color:var(--mu);max-width:620px;margin:0 auto 28px;font-size:18px}
+.search{max-width:560px;margin:0 auto 20px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:6px 6px 6px 16px;box-shadow:0 1px 0 var(--bd)}
+.search input{flex:1;border:0;background:none;outline:0;padding:10px 0;min-width:0}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 24px}
+.chip{padding:8px 16px;border-radius:99px;border:1px solid var(--bd);background:var(--card);cursor:pointer;font-weight:500;color:var(--mu)}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+h2{font-size:28px;letter-spacing:-.02em;margin:48px 0 6px}
+.sub{color:var(--mu);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--ac);transform:translateY(-2px)}
+.card b{font-size:17px}.card p{margin:0;color:var(--mu);font-size:14px;flex:1}
+.ic{width:44px;height:44px;border-radius:12px;background:var(--acs);display:grid;place-items:center;font-size:22px;margin-bottom:6px}
+.tag{font-size:12px;color:var(--ac);font-weight:700}
+.go{font-size:14px;font-weight:700;color:var(--ac)}
+.soon{opacity:.75;border-style:dashed}.soon:hover{transform:none;border-color:var(--bd)}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px}
+.box h3{margin:0 0 4px;font-size:17px}.box p{margin:0;color:var(--mu);font-size:14px}
+details{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+summary{font-weight:700;cursor:pointer}details p{color:var(--mu);margin:8px 0 0}
+footer{margin-top:64px;border-top:1px solid var(--bd);padding:32px 0;color:var(--mu);font-size:14px}
+.fl{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.fl nav{display:flex;gap:16px;flex-wrap:wrap}
+.crumb{font-size:14px;color:var(--mu);margin:28px 0 12px}.crumb a:hover{color:var(--ac)}
+.tool h1{font-size:clamp(30px,5vw,44px)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row input{flex:1;min-width:200px;padding:14px 16px;border-radius:10px;border:1px solid var(--bd);background:var(--bg)}
+.row input:focus{outline:2px solid var(--ac);border-color:var(--ac)}
+.res{margin-top:18px}
+.empty,.err,.ok,.note{border-radius:12px;padding:16px;font-size:14px}
+.empty{border:1px dashed var(--bd);color:var(--mu);text-align:center;padding:32px}
+.err{background:color-mix(in srgb,var(--er) 12%,transparent);color:var(--er);border:1px solid var(--er)}
+.note{background:color-mix(in srgb,var(--wa) 12%,transparent);color:var(--wa);border:1px solid var(--wa);margin-bottom:12px}
+.ok{background:var(--acs);border:1px solid var(--ac)}
+.spin{width:22px;height:22px;border:3px solid var(--bd);border-top-color:var(--ac);border-radius:50%;animation:sp .8s linear infinite;display:inline-block;vertical-align:middle;margin-right:10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2s}.card{transition:none}}
+.out{word-break:break-all;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:12px;margin:10px 0;font-size:14px}
+.fmt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}
+.thumb{width:96px;height:64px;border-radius:10px;background:var(--acs);display:grid;place-items:center;font-size:26px;flex:none}
+.hop{display:flex;gap:10px;padding:8px 0;font-size:14px;word-break:break-all}
+.hop b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:12px}
+.chk{padding:4px 0;font-size:14px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:14px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.on{opacity:1}
+@media(max-width:780px){.links{display:none;position:absolute;top:64px;left:0;right:0;background:var(--bg);border-bottom:1px solid var(--bd);flex-direction:column;align-items:stretch;padding:10px 20px}.links.open{display:flex}.burger{display:block}.links+.ib{display:none}.hero{padding-top:40px}}
+body{background-image:radial-gradient(900px 420px at 8% -10%,color-mix(in srgb,#16A34A 11%,transparent),transparent),radial-gradient(700px 420px at 100% 0,color-mix(in srgb,#7C3AED 9%,transparent),transparent);background-attachment:fixed}
+.logo i{background:linear-gradient(135deg,#16A34A,#7C3AED)}
+.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:28px;margin-top:16px;border:1px solid var(--bd);padding:56px 20px 40px}
+.hero::before,.hero::after{content:"";position:absolute;z-index:-1;width:420px;height:420px;border-radius:50%;filter:blur(80px);opacity:.35;animation:fl 14s ease-in-out infinite alternate}
+.hero::before{background:#16A34A;left:-90px;top:-130px}.hero::after{background:#7C3AED;right:-110px;top:20px;animation-delay:-6s}
+@keyframes fl{to{transform:translate(60px,40px) scale(1.15)}}
+.hero h1{background:linear-gradient(110deg,var(--tx) 25%,#16A34A 50%,#7C3AED 70%,var(--tx) 90%);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 9s linear infinite}
+@keyframes sh{to{background-position:220% center}}
+.tool[data-c=links]{--ac:#7C3AED;--acs:color-mix(in srgb,#7C3AED 14%,var(--card))}
+.tool[data-c=security]{--ac:#D97706;--acs:color-mix(in srgb,#D97706 14%,var(--card))}
+.btn{transition:transform .15s,box-shadow .15s}.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px -8px var(--ac);filter:none}.btn.s:hover{box-shadow:none}
+.chip{transition:all .15s}.chip:hover{transform:translateY(-1px);border-color:var(--ac)}a.chip.on{color:#fff}
+.card{--a:#16A34A;position:relative;overflow:hidden;animation:in .45s both;animation-delay:calc(var(--i,0)*30ms)}
+.card[data-c=links]{--a:#7C3AED}.card[data-c=security]{--a:#D97706}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--a) 20%,transparent),transparent 70%);opacity:0;transition:opacity .2s;pointer-events:none}
+.card:hover::before{opacity:1}.card:hover{border-color:var(--a);box-shadow:0 12px 30px -14px var(--a)}
+.card .ic{background:color-mix(in srgb,var(--a) 16%,transparent);transition:transform .25s}.card:hover .ic{transform:rotate(-6deg) scale(1.12)}
+.card .tag,.card .go{color:var(--a)}.card .go{transition:transform .2s}.card:hover .go{transform:translateX(5px)}
+.soon{--a:var(--mu)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.smart{max-width:560px;margin:0 auto 20px;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px}
+.smart label{font-size:13px;color:var(--mu);display:block;margin-bottom:6px}
+.smart input{width:100%;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.sg{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.sg:empty{display:none}
+.stats{display:flex;justify-content:center;gap:36px;margin-top:28px}
+.stats b{display:block;font-size:30px;font-weight:800;color:var(--ac)}.stats span{font-size:13px;color:var(--mu)}
+.bar{height:6px;border-radius:9px;background:var(--bd);overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,var(--ac),#7C3AED);border-radius:9px;animation:ld 1s ease-in-out infinite}
+@keyframes ld{from{margin-left:-40%}to{margin-left:100%}}
+.res>*{animation:in .4s both}.hop{animation:in .4s both}.hop:nth-child(3){animation-delay:.15s}.hop:nth-child(4){animation-delay:.3s}.fmt{animation:in .4s both}
+.box{transition:border-color .15s}.box:hover{border-color:color-mix(in srgb,var(--ac) 50%,var(--bd))}
+.rec{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:28px;color:var(--mu);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.cmpw .hp{display:flex;gap:10px;align-items:center;font-size:15px;overflow:hidden;max-height:48px;padding:7px 0;transition:max-height .45s,opacity .35s,padding .45s}
+.cmpw .hp b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:12px}
+.cmpw .hp.bad b{background:var(--er);color:var(--card)}.cmpw .hp.bad span{color:var(--er)}
+.cmpw.on .hp.bad{max-height:0;opacity:0;padding:0}
+.cmpw h3{margin-bottom:8px}.cmpw .btn{margin-top:10px}
+.rv{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.rv .box p{color:var(--tx);font-size:15px;margin:6px 0 10px}.rv small{color:var(--mu)}
+.stt{color:#F59E0B;letter-spacing:2px}
+.tl{margin-bottom:14px}.tl[data-c=links]{--ac:#7C3AED;--acs:color-mix(in srgb,#7C3AED 14%,var(--card))}.tl[data-c=security]{--ac:#D97706;--acs:color-mix(in srgb,#D97706 14%,var(--card))}
+.th{display:flex;gap:12px;align-items:flex-start}.th h3{margin:0}.th p{margin:2px 0 0;color:var(--mu);font-size:14px}
+.tl .ic{background:var(--acs);flex:none;margin:0}
+.fw{list-style:none;counter-reset:s;margin:14px 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.fw li{counter-increment:s;background:var(--acs);border-radius:10px;padding:8px 12px;font-size:13px;display:flex;gap:8px;align-items:center}
+.fw li::before{content:counter(s);width:20px;height:20px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:11px;flex:none}
+.fw li:not(:last-child)::after{content:"→";color:var(--mu);margin-left:4px}
+.tl .go{font-weight:700;color:var(--ac);font-size:14px}
+.pill{display:inline-block;background:var(--acs);color:var(--ac);font-weight:700;font-size:12px;border-radius:99px;padding:4px 10px}
+</style>
+</head>
+<body>
+<header><div class="w nav">
+<a class="logo" href="#home"><i>Z</i>Zuno</a>
+<nav class="links" id="links" aria-label="Main">
+<a href="#home" data-n="home">Home</a><a href="#all-tools" data-n="all-tools">All Tools</a><a href="#media-downloader" data-n="media-downloader">Media Downloader</a><a href="#link-tools" data-n="link-tools">Link Tools</a><a href="#about" data-n="about">About Us</a><a href="#contact" data-n="contact">Contact</a>
+<button class="ib" data-act="theme" aria-label="Toggle light or dark mode">◐ Theme</button>
+</nav>
+<button class="ib burger" data-act="menu" aria-label="Open menu" aria-expanded="false">☰</button>
+</div></header>
+<main class="w" id="app"></main>
+<footer><div class="w fl"><span><b>Zuno</b> – Everything Online. Made Simple.</span><nav><a href="#about">About</a><a href="#contact">Contact</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a></nav></div></footer>
+<div id="toast" role="status"></div>
+<script>
+const C={media:'Media',links:'Links',security:'Security'};
+const T=[
+{id:'instagram-downloader',n:'Instagram Downloader',c:'media',ic:'📸',s:'Reels, posts and images from public links.',h:'Access available Instagram media through one simple interface.',p:'Paste your Instagram URL here...',b:'Get Download Options',re:/(^|\.)instagram\.com$/,k:'media'},
+{id:'youtube-downloader',n:'YouTube Downloader',c:'media',ic:'▶️',s:'Supported video and audio formats.',h:'Find the formats available for supported YouTube media.',p:'Paste your YouTube URL here...',b:'Get Download Options',re:/(^|\.)(youtube\.com|youtu\.be)$/,k:'media'},
+{id:'facebook-downloader',n:'Facebook Downloader',c:'media',ic:'👍',s:'Public videos with format options.',h:'See download options for supported public Facebook videos.',p:'Paste your Facebook URL here...',b:'Get Download Options',re:/(^|\.)(facebook\.com|fb\.watch)$/,k:'media'},
+{id:'tiktok-downloader',n:'TikTok Downloader',c:'media',ic:'🎵',s:'Public videos in available qualities.',h:'Check the quality options for supported TikTok videos.',p:'Paste your TikTok URL here...',b:'Get Download Options',re:/(^|\.)tiktok\.com$/,k:'media'},
+{id:'x-downloader',n:'X Downloader',c:'media',ic:'✖️',s:'Public video posts with preview.',h:'Preview and download supported public video posts from X.',p:'Paste your X post URL here...',b:'Get Download Options',re:/(^|\.)(x\.com|twitter\.com)$/,k:'media'},
+{id:'image-downloader',n:'Image Downloader',c:'media',ic:'🖼️',s:'Detect and save permitted images.',h:'Detect an image from a URL and see the formats on offer.',p:'Paste an image URL here...',b:'Find Image',re:/./,k:'media'},
+{id:'link-cleaner',n:'Link Cleaner',c:'links',ic:'🧹',s:'Remove UTM, fbclid and gclid tracking.',h:'Strip tracking parameters and keep the link that matters.',p:'Paste a long URL here...',b:'Clean Link',re:/./,k:'clean'},
+{id:'redirect-checker',n:'Redirect Checker',c:'links',ic:'🔀',s:'See every hop before you click.',h:'Follow a link’s redirect chain before you open it.',p:'Paste a URL to inspect...',b:'Check Redirects',re:/./,k:'redirect'},
+{id:'url-unshortener',n:'URL Unshortener',c:'links',ic:'🔓',s:'Reveal where a short link goes.',h:'Find the real destination behind a shortened link.',p:'Paste a short URL here...',b:'Reveal Destination',re:/./,k:'redirect'},
+{id:'link-safety-checker',n:'Link Safety Checker',c:'security',ic:'🛡️',s:'Spot suspicious domains and warnings.',h:'Inspect a URL for common warning signs before you open it.',p:'Paste a URL to check...',b:'Check Link',re:/./,k:'safety'},
+{id:'smart-redirect',n:'Smart Redirect Assistant',c:'links',ic:'🧭',s:'Understand tricky navigation paths.',h:'Understand complicated redirect paths and spot risky steps.',p:'Paste a URL to analyse...',b:'Analyse Path',re:/./,k:'redirect'},
+{id:'link-shortener',n:'Link Shortener',c:'links',ic:'✂️',s:'Shorten long links with your own custom ending.',h:'Turn a long link, like a LinkedIn profile URL, into a short one with a custom ending you choose.',p:'Paste a long URL here...',b:'Shorten Link',re:/./,k:'short'}];
+const FUT=['PDF Merger','PDF Splitter','PDF Compressor','Image Compressor','Image Converter','QR Code Generator','Word Counter','File Converter'];
+const FAQ=[['How does Zuno remove pop-ups and ad pages from a link?','Zuno follows the link’s redirect path through a secure service, identifies known ad, pop-up and tracker pages, and gives you the direct destination when it can be verified.'],['Does Zuno bypass paywalls or login pages?','No. Zuno never bypasses paywalls, logins, DRM or content a site requires you to unlock. If a step is required, Zuno tells you instead of skipping it.'],['Is Zuno free?','Yes. The tools are free to use and need no account.'],['Will Zuno tell me a link is safe?','Never with certainty. We show warning signs we can verify and explain them plainly.']];
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let q='',cat='all',rec=[],pend='';
+const SH=/^(bit\.ly|t\.co|tinyurl\.com|goo\.gl|ow\.ly|is\.gd|buff\.ly)$/;
+function detect(v){if(!v.trim())return '';const u=parse(v);if(!u)return '<span style="color:var(--er);font-size:13px">That doesn’t look like a link yet…</span>';const h=u.hostname.replace(/^www\./,''),ids=[];
+ T.filter(t=>t.k==='media'&&t.id!=='image-downloader'&&t.re.test(u.hostname)).forEach(t=>ids.push(t.id));
+ if(/\.(jpe?g|png|gif|webp)$/i.test(u.pathname))ids.push('image-downloader');
+ if(SH.test(h))ids.push('url-unshortener');
+ if(/[?&](utm_|fbclid|gclid)/i.test(u.search))ids.push('link-cleaner');
+ ids.push('link-safety-checker','redirect-checker');
+ return [...new Set(ids)].slice(0,3).map(id=>{const t=T.find(x=>x.id===id);return `<a class="chip on" href="#${id}" data-pend="${esc(v.trim())}">${t.ic} ${t.n}</a>`}).join('')}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
+const card=(t,i)=>`<a class="card" data-c="${t.c}" style="--i:${i||0}" href="#${t.id}"><span class="ic" aria-hidden="true">${t.ic}</span><b>${t.n}</b><p>${t.s}</p><span class="tag">${C[t.c]}</span><span class="go">Open tool →</span></a>`;
+const faq=()=>FAQ.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+function grid(list){return list.length?`<div class="grid">${list.map(card).join('')}</div>`:`<div class="empty"><b>No tools match “${esc(q)}”.</b><br>Try “link”, “video” or “image”, or clear the search.</div>`}
+function filtered(){return T.filter(t=>(cat==='all'||t.c===cat)&&(t.n+t.s).toLowerCase().includes(q.toLowerCase()))}
+function home(only){
+ const chips=[['all','All'],['media','Media'],['links','Links'],['security','Security']].map(c=>`<button class="chip ${cat===c[0]?'on':''}" data-cat="${c[0]}">${c[1]}</button>`).join('');
+ const hero=only?`<section class="hero"><h1>Open links without the pop-ups and ad pages.</h1><p class="lead">Zuno shows where a link really goes, skips the ad pages, pop-ups and tracker hops on the way, and hands you the direct link. Free, with no sign-up.</p>
+ <div class="search"><span aria-hidden="true">🔍</span><input id="q" type="search" placeholder="Search tools, e.g. link cleaner (press /)" aria-label="Search tools" value="${esc(q)}"></div>
+ <div class="smart"><label for="sm">✨ Not sure which tool? Paste any link and we’ll suggest one.</label><input id="sm" type="text" placeholder="https://..."><div id="sg" class="sg" aria-live="polite"></div></div><div class="cta"><button class="btn" data-go="tools">Explore All Tools</button><button class="btn s" data-go="how">Discover How It Works</button></div><div class="stats"><div><b data-n="12">0</b><span>tools</span></div><div><b data-n="6">0</b><span>platforms</span></div><div><b data-n="0">0</b><span>sign-ups needed</span></div></div></section>`:'';
+ const mid=only?`<section id="usp" aria-labelledby="uh"><h2 id="uh">Skip the pop-ups. Reach the real page.</h2><p class="sub" style="max-width:70ch">Many links send you through pop-up ads, tracker redirects and “please wait” screens before the page you actually wanted. Zuno traces that path and gives you the direct link.</p><div class="box cmpw" id="cmp"><h3><span id="cn">5 steps</span> to reach one page</h3><div class="hp"><b>1</b><span>Link you received</span></div><div class="hp bad"><b>2</b><span>Pop-up ad page</span></div><div class="hp bad"><b>3</b><span>Tracker redirect</span></div><div class="hp bad"><b>4</b><span>“Please wait” countdown page</span></div><div class="hp"><b>5</b><span>The page you wanted</span></div><button class="btn" data-act="cmp">Skip ad pages</button><p class="sub" style="margin:10px 0 0">Illustrative example, not a live result.</p></div><div class="three"><div class="box"><h3>What Zuno removes</h3><p>Tracking tags such as utm, fbclid and gclid. Pop-up and ad pages placed between you and a link. Tracker redirects and countdown pages that aren’t your destination.</p></div><div class="box"><h3>What Zuno never touches</h3><p>Paywalls, logins, DRM, or content a site requires you to unlock. If a step is needed to reach protected content, Zuno tells you instead of skipping it.</p></div></div><div class="cta" style="justify-content:flex-start;margin-top:14px"><a class="btn" href="#smart-redirect">Try the Smart Redirect Assistant</a><a class="btn s" href="#link-cleaner">Clean a link</a></div></section>${rec.length?`<div class="rec">Recently used: ${rec.map(id=>{const t=T.find(x=>x.id===id);return `<a class="chip" href="#${id}">${t.ic} ${t.n}</a>`}).join('')}</div>`:''}<h2 id="tools">All tools</h2><p class="sub">Pick what you need. Every tool has its own page.</p><div class="chips">${chips}</div><div id="tg">${grid(filtered())}</div>
+ 
+ <h2 id="how">How Zuno works</h2><div class="three"><div class="box"><h3>1. Paste the link</h3><p>Any link you’d rather not open blind.</p></div><div class="box"><h3>2. We trace its path</h3><p>Zuno follows the redirects and flags ad pages, pop-ups and trackers.</p></div><div class="box"><h3>3. Open the direct link</h3><p>Go straight to the destination, or leave if something looks wrong.</p></div></div>
+ <h2>Why choose Zuno</h2><div class="three"><div class="box"><h3>No sign-up</h3><p>Open a tool and start.</p></div><div class="box"><h3>Works everywhere</h3><p>Phone, tablet or desktop.</p></div><div class="box"><h3>Honest results</h3><p>We never call a link safe without proof.</p></div><div class="box"><h3>No ad gates</h3><p>We won’t recreate the clutter Zuno exists to avoid.</p></div></div>
+ <h2>Frequently asked questions</h2>${faq()}`
+ :`<h1 style="margin-top:36px">${only===false&&cat==='media'?'Media Downloader':'Link Tools'}</h1><p class="sub">${cat==='media'?'Access authorised media from supported public links.':'Clean, unwrap and inspect links before you open them.'}</p>${grid(T.filter(t=>cat==='media'?t.c==='media':t.c!=='media'))}`;
+ app.innerHTML=hero+mid;
+ document.querySelectorAll('.stats [data-n]').forEach(b=>{const n=+b.dataset.n,t0=performance.now();(function f(t){const p=Math.max(0,Math.min(1,(t-t0)/900));b.textContent=Math.round(n*p);if(p<1)requestAnimationFrame(f)})(t0)});
+}
+function info(t,x){app.innerHTML=`<div class="crumb"><a href="#home">Home</a> / ${esc(t)}</div><h1 style="font-size:36px">${esc(t)}</h1><div class="box" style="max-width:700px">${x}</div>`}
+const demoNote='<div class="note"><b>Demo data.</b> This integration isn’t connected in the prototype, so nothing below was fetched from the internet.</div>';
+function parse(v){try{let s=v.trim();if(!/^https?:\/\//i.test(s))s='https://'+s;const u=new URL(s);if(!u.hostname.includes('.')&&!/^\d+\.\d+\.\d+\.\d+$/.test(u.hostname))return null;return u}catch(e){return null}}
+function tool(t){
+ rec=[t.id,...rec.filter(x=>x!==t.id)].slice(0,3);
+ const rel=T.filter(x=>x.id!==t.id&&(x.c===t.c||t.c==='security')).slice(0,3);
+ app.innerHTML=`<div class="crumb"><a href="#home">Home</a> / <a href="#${t.c==='media'?'media-downloader':'link-tools'}">${C[t.c]}</a> / ${t.n}</div>
+ <section class="tool" data-c="${t.c}"><h1>${t.n}</h1><p class="lead" style="margin-left:0;font-size:17px">${t.h}</p>
+ <div class="box"><div class="row"><input id="u" type="text" inputmode="url" placeholder="${t.p}" aria-label="URL"><button class="btn s" data-act="paste">Paste</button><button class="btn" id="go">${t.b}</button></div>
+ ${t.k==='short'?'<div class="row" style="margin-top:10px"><input id="al" type="text" placeholder="Custom ending, e.g. my-portfolio (optional)" aria-label="Custom ending" maxlength="30"></div>':''}<div class="res" id="res"><div class="empty"><b>Nothing here yet.</b><br>Paste a link above and choose “${t.b}”.</div></div></div>
+ <h2>How to use it</h2><div class="three"><div class="box"><h3>Paste</h3><p>Copy the link and paste it into the box.</p></div><div class="box"><h3>Check</h3><p>Press “${t.b}” and wait a moment.</p></div><div class="box"><h3>Decide</h3><p>Review the result, then copy, open or leave.</p></div></div>
+ <h2>About ${t.n}</h2><p class="sub" style="max-width:70ch">${t.h} ${t.c==='media'?'Zuno only works with public content you’re permitted to save, and it won’t bypass logins or paid access.':'Zuno looks at where a link really goes, flags ad pages, pop-ups and trackers along the way, and shows the direct destination when it can be verified. It never bypasses paywalls, logins or protected content.'} Free, no sign-up, works on phone and desktop.</p><h2>Related tools</h2><div class="grid">${rel.map(card).join('')}</div><h2>FAQ</h2>${faq()}</section>`;
+ const u=$('#u'),res=$('#res'),go=$('#go');
+ if(pend){u.value=pend;pend='';setTimeout(()=>go.click(),350)}
+ u.addEventListener('keydown',e=>{if(e.key==='Enter')go.click()});
+ go.onclick=()=>{
+  const url=parse(u.value);
+  if(!u.value.trim()){res.innerHTML='<div class="err" role="alert"><b>Add a link first.</b> Paste a URL into the box above.</div>';return}
+  if(!url){res.innerHTML='<div class="err" role="alert"><b>That doesn’t look like a valid URL.</b> Check for typos, for example https://example.com/page.</div>';return}
+  if(t.k==='media'&&t.id!=='image-downloader'&&!t.re.test(url.hostname)){res.innerHTML=`<div class="err" role="alert"><b>This isn’t a ${t.n.replace(' Downloader','')} link.</b> Paste a public link from that site, or pick another tool.</div>`;return}
+  go.disabled=true;res.innerHTML='<div class="empty"><div class="bar"><i></i></div><span id="st">Reading link…</span></div>';setTimeout(()=>{const s=$('#st');if(s)s.textContent='Preparing results…'},550);
+  setTimeout(()=>{go.disabled=false;res.innerHTML=result(t,url);},1000)};
+}
+function feat(u){const p=u.pathname,trk=[...u.searchParams.keys()].filter(k=>/^(utm_|fbclid|gclid|igshid|si$)/i.test(k));
+ const kind=/\/reel/.test(p)?'Reel':/\/(p|post|status)\//.test(p)?'Post':/watch|youtu\.be|\/video|\/shorts/.test(u.href)?'Video':/\.(jpe?g|png|gif|webp)$/i.test(p)?'Image':'Not detected';
+ const rows=[['Platform',u.hostname.replace(/^www\./,'')],['Content type (best guess)',kind],['Secure (HTTPS)',u.protocol==='https:'?'Yes':'No'],['Link length',u.href.length+' characters'],['Tracking tags',trk.length?trk.join(', '):'None found']];
+ return `<div class="box" style="margin-bottom:12px"><h3>Link features</h3>${rows.map(r=>`<div class="fmt"><span style="color:var(--mu)">${r[0]}</span><b>${esc(r[1])}</b></div>`).join('')}</div>`}
+function short(t,u){const a=$('#al'),al=a?a.value.trim().toLowerCase():'';
+ if(al&&!/^[a-z0-9-]{3,30}$/.test(al))return '<div class="err" role="alert"><b>That custom ending isn’t allowed.</b> Use 3 to 30 letters, numbers or hyphens.</div>';
+ if(/^(admin|login|api|about|contact|privacy|terms|test|demo)$/.test(al))return '<div class="err" role="alert"><b>“'+esc(al)+'” is already taken.</b> Try a more specific name, like your name or a campaign. (Demo check.)</div>';
+ const s='https://zuno.example/'+(al||Math.random().toString(36).slice(2,8)),n=u.href.length,m=s.length,pc=Math.max(0,Math.round((1-m/n)*100)),trk=[...u.searchParams.keys()].some(k=>/^(utm_|fbclid|gclid)/i.test(k));
+ return `<div class="note"><b>Demo link.</b> This short link isn’t saved and won’t open. Creating real short links needs a backend and a database.</div><div class="ok"><b>Your short link</b><div class="out">${esc(s)}</div><div class="row"><button class="btn" data-copy="${esc(s)}">Copy short link</button></div><div class="bar" style="margin-top:14px"><i style="width:${pc}%;animation:none;margin:0"></i></div><span style="font-size:14px;color:var(--mu)">${n} characters → ${m} characters${n>m?' ('+pc+'% shorter)':''}</span>${trk?'<div class="note" style="margin:12px 0 0">This link has tracking tags. <a href="#link-cleaner"><u>Clean it first</u></a> for a tidier short link.</div>':''}</div>`}
+function result(t,u){
+ const h=esc(u.hostname);
+ if(t.k==='short')return short(t,u);
+ if(t.k==='media')return demoNote+feat(u)+`<div class="ok"><div class="row" style="flex-wrap:nowrap;align-items:center"><div class="thumb">${t.ic}</div><div><b>Sample media from ${h}</b><br><span style="color:var(--mu);font-size:14px">Preview unavailable in demo</span></div></div>${[['MP4 · 1080p','Video'],['MP4 · 720p','Video'],['MP3 · 128 kbps','Audio']].map(f=>`<div class="fmt"><span>${f[0]} <small style="color:var(--mu)">${f[1]}</small></span><button class="btn s" data-act="nodl">Download</button></div>`).join('')}</div>`;
+ if(t.k==='clean'){const out=new URL(u),rm=[];[...out.searchParams.keys()].forEach(k=>{if(/^(utm_|fbclid|gclid|igshid|msclkid|mc_|_hs|yclid|dclid|gbraid|wbraid|si$)/i.test(k)){rm.push(k);out.searchParams.delete(k)}});const s=out.toString();
+  return `<div class="ok"><b>${rm.length?`Removed ${rm.length} tracking parameter${rm.length>1?'s':''}`:'No tracking parameters found'}</b>${rm.length?`<br><span style="color:var(--mu);font-size:14px">${rm.map(esc).join(', ')}</span>`:''}<div class="out" id="cl">${esc(s)}</div><div class="row"><button class="btn" data-copy="${esc(s)}">Copy cleaned URL</button><a class="btn s" href="${esc(s)}" target="_blank" rel="noopener noreferrer">Open destination</a></div></div>`}
+ if(t.k==='safety'){const host=u.hostname,ip=/^\d+\.\d+\.\d+\.\d+$/.test(host),w=[];
+  const ch=[[u.protocol==='https:','Uses HTTPS','Does not use HTTPS'],[!ip,'Domain name, not a raw IP address','Raw IP address instead of a domain'],[!host.includes('xn--'),'No look-alike (punycode) characters','Contains look-alike characters'],[host.split('.').length<=4,'Normal subdomain depth','Unusually many subdomains'],[!u.username,'No embedded login in URL','URL contains “@” credentials'],[!/\.(zip|mov|tk|top|click|xyz)$/.test(host),'Common top-level domain','Top-level domain often abused']];
+  ch.forEach(c=>{if(!c[0])w.push(c[2])});
+  return `<div class="${w.length?'err':'ok'}"><b>${w.length?`${w.length} warning${w.length>1?'s':''} found. Proceed with caution.`:'No obvious warning signs found.'}</b><br><span style="color:var(--mu);font-size:14px">This is a basic check of the link’s shape. It doesn’t confirm ${h} is safe. Reputation checks need a connected security service.</span><div style="margin-top:10px">${ch.map(c=>`<div class="chk">${c[0]?'✅ '+c[1]:'⚠️ '+esc(c[2])}</div>`).join('')}</div></div>`}
+ const hops=t.id==='url-unshortener'?[u.href,'https://destination.example/page']:[u.href,'https://ads.example/popup?id=9','https://tracker.example/r?id=123','https://destination.example/page'];
+ return demoNote+`<div class="ok"><b>${hops.length-1} redirect${hops.length>2?'s':''} (sample)</b>${hops.map((x,i)=>`<div class="hop"><b>${i+1}</b><span>${esc(x)}${i===hops.length-1?' <em>(sample direct destination)</em>':''}${i>0&&i<hops.length-1?' <em style="color:var(--er)">ad or tracker page, skipped</em>':''}</span></div>`).join('')}<div class="note" style="margin:10px 0 0">Real inspection needs a secure server-side service with SSRF protection. Never open unknown destinations without checking them.</div></div>`;
+}
+const PAGES={about:['About Zuno','Zuno brings everyday link and media tools into one place so you don’t have to visit several unrelated sites. Simple tools, clear experiences, less unnecessary navigation.'],contact:['Contact','Questions or ideas? Email hello@zuno.example. (Placeholder address for this prototype.)'],privacy:['Privacy','Placeholder page. Final policy to describe what URL data is processed, how long it is kept, and cookie use.'],terms:['Terms','Placeholder page. Final terms to cover permitted content, platform terms, copyright and acceptable use.']};
+function about(){
+ const F={'instagram-downloader':['Paste a public Instagram link','Zuno checks it is an Instagram URL','Available media and formats are listed','Pick a format and download permitted media'],
+'youtube-downloader':['Paste a YouTube link','The link is validated','Supported video and audio formats appear','Choose a quality and download where permitted'],
+'facebook-downloader':['Paste a public Facebook video link','The link is validated','Preview and formats are shown','Download permitted content'],
+'tiktok-downloader':['Paste a public TikTok link','The link is validated','Available qualities are shown','Download where permitted'],
+'x-downloader':['Paste a public X post link','The link is validated','Video preview and formats appear','Download where permitted'],
+'image-downloader':['Paste an image URL','The image is detected and previewed','Available formats are listed','Save permitted images'],
+'link-cleaner':['Paste a long URL','Tracking tags like utm, fbclid and gclid are found','They are removed and destination parameters kept','Copy or open the clean link'],
+'redirect-checker':['Paste a URL','Each redirect hop is followed','Ad, pop-up and tracker pages are flagged','You see every hop and the direct destination','Choose whether to continue'],
+'url-unshortener':['Paste a short link','The short link is resolved safely','The destination domain is shown','Copy it, or open it after you confirm'],
+'link-safety-checker':['Paste a URL','Format, HTTPS and domain are inspected','Warnings are explained in plain words','You decide whether to open it'],
+'smart-redirect':['Paste a URL','Redirect behaviour is traced','Known ad and tracker steps are marked as skipped','A verified direct route is offered where possible'],
+'link-shortener':['Paste a long link, such as a LinkedIn URL','Choose a custom ending, or let Zuno pick one','Zuno checks the ending is allowed and free','Copy your short link']};
+ const R=[['I pasted a link full of tracking and got a clean one in a second. Exactly what I wanted.','Sample review, student','5'],['Seeing the redirect hops before clicking made me feel much safer opening unknown links.','Sample review, freelance designer','5'],['The short link unshortener saved me from a very sketchy page. Simple and clear.','Sample review, teacher','5'],['No sign-up, no clutter. It works well on my phone too.','Sample review, shop owner','5'],['Finally one place for my link tools instead of five different sites.','Sample review, content creator','5'],['Honest about what it can and can’t do. I trust it more because of that.','Sample review, IT support','4']];
+ app.innerHTML=`<div class="crumb"><a href="#home">Home</a> / About Us</div><h1 style="font-size:clamp(30px,5vw,44px)">About Zuno</h1>
+ <p class="lead" style="margin-left:0;max-width:70ch">Zuno exists because opening a link shouldn’t mean fighting pop-ups, ad pages and tracker redirects. We show where a link really goes, skip the ad steps that aren’t your destination, and give you the direct link. Free, with no sign-up.</p>
+ <div class="three"><div class="box"><h3>Simple</h3><p>One tool per job, one clear page for each.</p></div><div class="box"><h3>Honest</h3><p>We never call a link safe without proof, and we never bypass paywalls, logins or DRM.</p></div><div class="box"><h3>Respectful</h3><p>No ad gates, no forced accounts, no clutter.</p></div></div>
+ <h2>Every tool, step by step</h2><p class="sub">What each tool does and how a typical visit flows.</p>
+ ${T.map(t=>`<article class="box tl" data-c="${t.c}"><div class="th"><span class="ic" aria-hidden="true">${t.ic}</span><div><h3>${t.n}</h3><p>${t.h}</p></div></div><ol class="fw">${F[t.id].map(s=>`<li>${s}</li>`).join('')}</ol><a class="go" href="#${t.id}">Open ${t.n} →</a></article>`).join('')}
+ <h2>What people say</h2><p class="sub"><span class="pill">Sample reviews</span> Placeholder text for design only. Replace with real feedback, shared with permission, before launch.</p>
+ <div class="rv">${R.map(r=>`<div class="box"><div class="stt" aria-label="${r[2]} out of 5 stars">${'★'.repeat(+r[2])}${'☆'.repeat(5-r[2])}</div><p>“${r[0]}”</p><small>${r[1]}</small></div>`).join('')}</div>
+ <div class="cta" style="justify-content:flex-start;margin-top:24px"><a class="btn" href="#all-tools">Explore All Tools</a><a class="btn s" href="#contact">Contact us</a></div>`}
+function seo(t,d){document.title=t;const m=(s,a)=>{const e=document.querySelector(s);if(e)e.setAttribute('content',a)};m('meta[name=description]',d);m('meta[property="og:title"]',t);m('meta[property="og:description"]',d);let s=$('#ld');if(!s){s=document.createElement('script');s.type='application/ld+json';s.id='ld';document.head.appendChild(s)}s.textContent=JSON.stringify({'@context':'https://schema.org','@graph':[{'@type':'WebSite',name:'Zuno',description:d},{'@type':'FAQPage',mainEntity:FAQ.map(f=>({'@type':'Question',name:f[0],acceptedAnswer:{'@type':'Answer',text:f[1]}}))}]})}
+function route(){
+ const id=location.hash.slice(1)||'home',t=T.find(x=>x.id===id);
+ seo(t?t.n+' – free, ad-free link and media tool | Zuno':(PAGES[id]?PAGES[id][0]+' | Zuno':'Zuno – Open links without pop-ups and ad pages'),t?t.h+' Free, no sign-up.':'Zuno removes pop-ups, ad pages and tracking from links and shows the direct destination. Free link cleaner, redirect checker, URL unshortener and link safety checker.');
+ document.querySelectorAll('.links a').forEach(a=>a.classList.toggle('on',a.dataset.n===id));
+ $('#links').classList.remove('open');
+ if(t)tool(t);
+ else if(id==='media-downloader'||id==='link-tools'){cat=id==='media-downloader'?'media':'links';home(false)}
+ else if(id==='about')about();
+ else if(PAGES[id])info(...PAGES[id]);
+ else{if(id==='all-tools'){cat='all';q=''}home(true);if(id==='all-tools')setTimeout(()=>$('#tools').scrollIntoView(),0);else scrollTo(0,0);return}
+ scrollTo(0,0);
+}
+document.addEventListener('click',async e=>{
+ const el=e.target.closest('[data-act],[data-cat],[data-go],[data-copy],[data-pend]');if(!el)return;
+ const d=el.dataset;
+ if(d.pend!==undefined)pend=d.pend;
+ else if(d.cat){cat=d.cat;home(true);$('#tools').scrollIntoView()}
+ else if(d.go)$('#'+d.go).scrollIntoView({behavior:'smooth'});
+ else if(d.copy){try{await navigator.clipboard.writeText(d.copy);toast('Copied to clipboard')}catch(x){toast('Couldn’t copy automatically. Select the text and copy it manually.')}}
+ else if(d.act==='paste'){try{$('#u').value=await navigator.clipboard.readText();toast('Pasted from clipboard')}catch(x){toast('Your browser blocked clipboard access. Paste with Ctrl+V or long-press instead.')}}
+ else if(d.act==='cmp'){const on=$('#cmp').classList.toggle('on');$('#cn').textContent=on?'2 steps':'5 steps';el.textContent=on?'Show original path':'Skip ad pages'}
+ else if(d.act==='nodl')toast('Downloads aren’t connected in this prototype.');
+ else if(d.act==='menu'){const o=$('#links').classList.toggle('open');el.setAttribute('aria-expanded',o)}
+ else if(d.act==='theme'){const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark'}
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('#tg').innerHTML=grid(filtered())}if(e.target.id==='sm')$('#sg').innerHTML=detect(e.target.value)});
+document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.card');if(c){const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px')}});
+addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){const s=$('#q');if(s){e.preventDefault();s.focus()}}});
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
