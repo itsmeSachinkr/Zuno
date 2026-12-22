@@ -1,5 +1,5 @@
-const { handler, err, redis, hasRedis, origin } = require('./_lib/util');
-const { parseUrl, resolveSafe } = require('./_lib/ssrf');
+const { handler, err, redis, hasRedis, origin } = require('../lib/server/util');
+const { parseUrl, resolveSafe } = require('../lib/server/ssrf');
 const RESERVED = new Set(['admin','login','api','about','contact','privacy','terms','test','demo','index','home','static','assets','favicon','robots','sitemap','link-cleaner','link-shortener','redirect-checker','url-unshortener','smart-redirect','link-safety-checker','image-downloader','media-downloader','link-tools','all-tools','instagram-downloader','youtube-downloader','facebook-downloader','tiktok-downloader','x-downloader']);
 
 async function flagged(url) {

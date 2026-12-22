@@ -1,5 +1,5 @@
 // GET /:alias -> redirect. Shows a warning page if the destination is on a threat list.
-const { redis, hasRedis, handler } = require('./_lib/util');
+const { redis, hasRedis, handler } = require('../lib/server/util');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const page = (t, body) => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t}</title><body style="font:16px/1.5 system-ui;max-width:560px;margin:12vh auto;padding:0 20px;color:#17231A"><h1 style="font-size:26px">${t}</h1>${body}<p><a href="/" style="color:#16A34A">Go to Zuno</a></p>`;
 

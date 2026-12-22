@@ -1,5 +1,5 @@
-const { handler, err } = require('./_lib/util');
-const run = require('./_lib/trace');
+const { handler, err } = require('../lib/server/util');
+const run = require('../lib/server/trace');
 module.exports = handler(async (req, res) => {
   const url = req.body && req.body.url;
   if (!url) throw err('invalid', 'Add a link first.');

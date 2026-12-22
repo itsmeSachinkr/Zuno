@@ -1,6 +1,6 @@
 // Google Safe Browsing lookup. Never returns "safe": only whether the URL is on a threat list.
-const { handler, err } = require('./_lib/util');
-const { parseUrl } = require('./_lib/ssrf');
+const { handler, err } = require('../lib/server/util');
+const { parseUrl } = require('../lib/server/ssrf');
 module.exports = handler(async (req, res) => {
   const u = parseUrl(req.body && req.body.url);
   if (!u) throw err('invalid', 'That doesn’t look like a valid link.');

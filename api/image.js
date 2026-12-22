@@ -1,6 +1,6 @@
 // POST: detect an image at a URL. GET ?dl=1&u=: stream it as a download (SSRF-safe, size-capped, no SVG).
-const { handler, err } = require('./_lib/util');
-const { trace } = require('./_lib/ssrf');
+const { handler, err } = require('../lib/server/util');
+const { trace } = require('../lib/server/ssrf');
 const MAX = 15 * 1024 * 1024;
 const OK = /^image\/(jpeg|png|gif|webp|avif|bmp)$/i;
 
